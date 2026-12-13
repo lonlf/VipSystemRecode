@@ -14,6 +14,7 @@ import me.zhanshi123.vipsystem.data.connector.PoolHandler;
 import me.zhanshi123.vipsystem.data.connector.SQLHandler;
 import org.bukkit.Bukkit;
 
+import javax.swing.text.html.HTMLDocument;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -149,18 +150,6 @@ public class Database {
                         "\n");
             }
             statement.close();
-            getAllPlayer = connection.prepareStatement("SELECT `player`,`vip`,`previous`,`start`,`duration` FROM `" + table + "players`;");
-            getPlayer = connection.prepareStatement("SELECT `vip`,`previous`,`start`,`duration` FROM `" + table + "players` WHERE `player` = ? LIMIT 1;");
-            insertPlayer = connection.prepareStatement("INSERT INTO `" + table + "players` (`player`,`vip`,`previous`,`start`,`duration`) VALUES(?,?,?,?,?);");
-            updatePlayer = connection.prepareStatement("UPDATE `" + table + "players` SET `vip` = ?, `previous` = ?, `start` = ?, `duration` = ? WHERE `player` = ?;");
-            deletePlayer = connection.prepareStatement("DELETE FROM `" + table + "players` WHERE `player` = ?;");
-            insertStorage = connection.prepareStatement("INSERT INTO `" + table + "storage` (`player`,`vip`,`previous`,`activate`,`left`) VALUES(?,?,?,?,?);");
-            removeStorage = connection.prepareStatement("DELETE FROM `" + table + "storage` WHERE `id`= ?;");
-            getStorageByPlayer = connection.prepareStatement("SELECT `id`,`vip`,`previous`,`activate`,`left` FROM `" + table + "storage` WHERE `player` = ?;");
-            getStorageByID = connection.prepareStatement("SELECT `player`,`vip`,`previous`,`activate`,`left` FROM `" + table + "storage` WHERE `id` = ? LIMIT 1;");
-            insertFunction = connection.prepareStatement("INSERT INTO `" + table + "custom`(`name`,`args`,`activate`,`left`) VALUES(?,?,?,?);");
-            getAllFunction = connection.prepareStatement("SELECT `name`,`id`,`args`,`activate`,`left` FROM `" + table + "custom`;");
-            removeFunction = connection.prepareStatement("DELETE FROM `" + table + "custom` WHERE `id` = ?;");
         } catch (SQLException e) {
             handleException(e);
         }
@@ -212,9 +201,7 @@ public class Database {
         }
 
     }
-
-    private PreparedStatement getAllPlayer, getPlayer, insertPlayer, updatePlayer, deletePlayer, insertStorage, removeStorage, getStorageByPlayer, getStorageByID, insertFunction, getAllFunction, removeFunction;
-
+    
     public Database() {
         init();
         checkOldVersion();
@@ -230,6 +217,17 @@ public class Database {
         }
     }
 
+    public void updateVipStorage(VipStorage vipStorage) {
+        checkConnection();
+        try (PreparedStatement update = connection.prepareStatement("UPDATE `" + table + "storage` SET `left` = ? WHERE `id` = ?;")) {
+            update.setLong(1, vipStorage.getLast());
+            update.setInt(2, vipStorage.getId());
+            update.executeUpdate();
+        } catch (SQLException e) {
+            handleException(e);
+        }
+    }
+
     public void release() {
         handler.release();
     }
@@ -240,7 +238,7 @@ public class Database {
             insertVipData(data);
             return;
         }
-        try {
+        try (PreparedStatement updatePlayer = connection.prepareStatement("UPDATE `" + table + "players` SET `vip` = ?, `previous` = ?, `start` = ?, `duration` = ? WHERE `player` = ?;");) {
             updatePlayer.setString(1, data.getVip());
             updatePlayer.setString(2, data.getPrevious());
             updatePlayer.setLong(3, data.getStart());
@@ -254,7 +252,7 @@ public class Database {
 
     public void insertVipData(VipData data) {
         checkConnection();
-        try {
+        try (PreparedStatement insertPlayer = connection.prepareStatement("INSERT INTO `" + table + "players` (`player`,`vip`,`previous`,`start`,`duration`) VALUES(?,?,?,?,?);")) {
             insertPlayer.setString(1, data.getPlayer());
             insertPlayer.setString(2, data.getVip());
             insertPlayer.setString(3, data.getPrevious());
@@ -268,7 +266,7 @@ public class Database {
 
     public void deletePlayer(String player) {
         checkConnection();
-        try {
+        try (PreparedStatement deletePlayer = connection.prepareStatement("DELETE FROM `" + table + "players` WHERE `player` = ?;");) {
             deletePlayer.setString(1, player);
             deletePlayer.executeUpdate();
         } catch (SQLException e) {
@@ -279,11 +277,12 @@ public class Database {
     public VipData getVipData(String player) {
         checkConnection();
         VipData data = null;
-        try {
+        try (PreparedStatement getPlayer = connection.prepareStatement("SELECT `vip`,`previous`,`start`,`duration` FROM `" + table + "players` WHERE `player` = ? LIMIT 1;")) {
             getPlayer.setString(1, player);
-            ResultSet resultSet = getPlayer.executeQuery();
-            if (resultSet.next()) {
-                data = new VipData(player, resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("start"), resultSet.getLong("duration"));
+            try (ResultSet resultSet = getPlayer.executeQuery()) {
+                if (resultSet.next()) {
+                    data = new VipData(player, resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("start"), resultSet.getLong("duration"));
+                }
             }
         } catch (SQLException e) {
             handleException(e);
@@ -294,10 +293,11 @@ public class Database {
     public Set<VipData> getVipDatum() {
         checkConnection();
         Set<VipData> dataSet = new HashSet<>();
-        try {
-            ResultSet resultSet = getAllPlayer.executeQuery();
-            while (resultSet.next()) {
-                dataSet.add(new VipData(resultSet.getString("player"), resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("start"), resultSet.getLong("duration")));
+        try (PreparedStatement getAllPlayer = connection.prepareStatement("SELECT `player`,`vip`,`previous`,`start`,`duration` FROM `" + table + "players`;");) {
+            try (ResultSet resultSet = getAllPlayer.executeQuery()) {
+                while (resultSet.next()) {
+                    dataSet.add(new VipData(resultSet.getString("player"), resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("start"), resultSet.getLong("duration")));
+                }
             }
         } catch (SQLException e) {
             handleException(e);
@@ -308,13 +308,13 @@ public class Database {
     public Set<VipStorage> getVipStorage(String name) {
         checkConnection();
         Set<VipStorage> set = new HashSet<>();
-        try {
+        try (PreparedStatement getStorageByPlayer = connection.prepareStatement("SELECT `id`,`vip`,`previous`,`activate`,`left` FROM `" + table + "storage` WHERE `player` = ?;");) {
             getStorageByPlayer.setString(1, name);
-            ResultSet resultSet = getStorageByPlayer.executeQuery();
-            while (resultSet.next()) {
-                set.add(new VipStorage(resultSet.getInt("id"), name, resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("activate"), resultSet.getLong("left")));
+            try (ResultSet resultSet = getStorageByPlayer.executeQuery()) {
+                while (resultSet.next()) {
+                    set.add(new VipStorage(resultSet.getInt("id"), name, resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("activate"), resultSet.getLong("left")));
+                }
             }
-            resultSet.close();
         } catch (SQLException e) {
             handleException(e);
         }
@@ -324,7 +324,7 @@ public class Database {
 
     public void addVipStorage(VipStorage vipStorage) {
         checkConnection();
-        try {
+        try (PreparedStatement insertStorage = connection.prepareStatement("INSERT INTO `" + table + "storage` (`player`,`vip`,`previous`,`activate`,`left`) VALUES(?,?,?,?,?);")) {
             insertStorage.setString(1, vipStorage.getPlayer());
             insertStorage.setString(2, vipStorage.getVip());
             insertStorage.setString(3, vipStorage.getPrevious());
@@ -339,13 +339,13 @@ public class Database {
     public VipStorage getVipStorage(int id) {
         checkConnection();
         VipStorage vipStorage = null;
-        try {
+        try (PreparedStatement getStorageByID = connection.prepareStatement("SELECT `player`,`vip`,`previous`,`activate`,`left` FROM `" + table + "storage` WHERE `id` = ? LIMIT 1;")) {
             getStorageByID.setInt(1, id);
-            ResultSet resultSet = getStorageByID.executeQuery();
-            if (resultSet.next()) {
-                vipStorage = new VipStorage(id, resultSet.getString("player"), resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("activate"), resultSet.getLong("left"));
+            try (ResultSet resultSet = getStorageByID.executeQuery()) {
+                if (resultSet.next()) {
+                    vipStorage = new VipStorage(id, resultSet.getString("player"), resultSet.getString("vip"), resultSet.getString("previous"), resultSet.getLong("activate"), resultSet.getLong("left"));
+                }
             }
-            resultSet.close();
         } catch (SQLException e) {
             handleException(e);
         }
@@ -360,7 +360,7 @@ public class Database {
 
     public void removeVipStorage(int id) {
         checkConnection();
-        try {
+        try (PreparedStatement removeStorage = connection.prepareStatement("DELETE FROM `" + table + "storage` WHERE `id`= ?;");) {
             removeStorage.setInt(1, id);
             removeStorage.executeUpdate();
         } catch (SQLException e) {
@@ -380,7 +380,7 @@ public class Database {
 
     public void addCustomFunction(StoredFunction customFunction, String args) {
         checkConnection();
-        try {
+        try (PreparedStatement insertFunction = connection.prepareStatement("INSERT INTO `" + table + "custom`(`name`,`args`,`activate`,`left`) VALUES(?,?,?,?);")) {
             insertFunction.setString(1, customFunction.getName());
             insertFunction.setString(2, args);
             insertFunction.setLong(3, customFunction.getActivate());
@@ -393,7 +393,7 @@ public class Database {
 
     public void removeFunction(int id) {
         checkConnection();
-        try {
+        try (PreparedStatement removeFunction = connection.prepareStatement("DELETE FROM `" + table + "custom` WHERE `id` = ?;")) {
             removeFunction.setInt(1, id);
             removeFunction.executeUpdate();
         } catch (SQLException e) {
@@ -404,28 +404,28 @@ public class Database {
     public List<StoredFunction> getAllFunctions() {
         checkConnection();
         List<StoredFunction> functions = new ArrayList<>();
-        try {
-            ResultSet resultSet = getAllFunction.executeQuery();
-            while (resultSet.next()) {
-                List<CustomArg> mustArgs = new ArrayList<>();
-                List<CustomArg> customArgs = new ArrayList<>();
-                String text = resultSet.getString("args");
-                JsonObject jsonObject = new JsonParser().parse(text).getAsJsonObject();
-                JsonObject mustArg = jsonObject.getAsJsonObject("must");
-                mustArg.entrySet().forEach(entry -> {
-                    String key = entry.getKey();
-                    String value = entry.getValue().getAsString();
-                    mustArgs.add(new CustomArg(key, value));
-                });
-                JsonObject customArg = jsonObject.getAsJsonObject("custom");
-                customArg.entrySet().forEach(entry -> {
-                    String key = entry.getKey();
-                    String value = entry.getValue().getAsString();
-                    customArgs.add(new CustomArg(key, value));
-                });
-                functions.add(new StoredFunction(resultSet.getString("name"), resultSet.getInt("id"), resultSet.getLong("activate"), resultSet.getLong("left"), mustArgs, customArgs));
+        try (PreparedStatement getAllFunction = connection.prepareStatement("SELECT `name`,`id`,`args`,`activate`,`left` FROM `" + table + "custom`;")) {
+            try (ResultSet resultSet = getAllFunction.executeQuery();) {
+                while (resultSet.next()) {
+                    List<CustomArg> mustArgs = new ArrayList<>();
+                    List<CustomArg> customArgs = new ArrayList<>();
+                    String text = resultSet.getString("args");
+                    JsonObject jsonObject = new JsonParser().parse(text).getAsJsonObject();
+                    JsonObject mustArg = jsonObject.getAsJsonObject("must");
+                    mustArg.entrySet().forEach(entry -> {
+                        String key = entry.getKey();
+                        String value = entry.getValue().getAsString();
+                        mustArgs.add(new CustomArg(key, value));
+                    });
+                    JsonObject customArg = jsonObject.getAsJsonObject("custom");
+                    customArg.entrySet().forEach(entry -> {
+                        String key = entry.getKey();
+                        String value = entry.getValue().getAsString();
+                        customArgs.add(new CustomArg(key, value));
+                    });
+                    functions.add(new StoredFunction(resultSet.getString("name"), resultSet.getInt("id"), resultSet.getLong("activate"), resultSet.getLong("left"), mustArgs, customArgs));
+                }
             }
-            resultSet.close();
         } catch (SQLException e) {
             handleException(e);
         }

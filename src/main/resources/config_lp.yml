@@ -1,8 +1,8 @@
 lang: 'en'
 #Language of VipSystem
-#Now available: en zh_CN
+#Now available: en zh_CN pt_BR
 #VipSystem的语言
-#可用语言: en zh_CN
+#可用语言: en zh_CN pt_BR
 debug: false
 #whether enable debug mode
 #是否启用debug模式
@@ -34,9 +34,9 @@ previousGroup: false
 #whether return to the previous group before activating vip after the vip expires
 #是否在VIP过期后返回开通VIP前的组
 dataBase:
-  usePool: true
-  #use connection pool or not
-  #是否使用HikariCP连接池，不支持1.8.8及以下的服务端
+  usePool: false
+  #use connection pool or not. Due to code bug, it doesn't affect performance
+  #是否使用HikariCP连接池，不支持1.8.8及以下的服务端。可以不开启，实际上因为代码问题，是否有连接池对性能影响不大
   useMySQL: false
   #use MySQL or not
   #if enabled, you need to fill in the blanks in 'MySQL' below

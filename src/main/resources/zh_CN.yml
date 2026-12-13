@@ -38,6 +38,12 @@ Command:
         - '§7存放时间: §e{0}'
         - '§7到期时间: §e{1}'
         - '§b点击切换'
+  switch:
+    desc: '为指定玩家切换指定VIP组'
+    usage: '/vipsys switch [玩家] [VIP组]'
+    success: '§f已切换至 §6{0} §fVIP组'
+    failure: '§f你未拥有 §6{0} §fVIP组,无法切换'
+    baffle: '§c切换过于频繁,请等待十秒'
   reload:
     desc: '重载插件'
     usage: '/vipsys reload'

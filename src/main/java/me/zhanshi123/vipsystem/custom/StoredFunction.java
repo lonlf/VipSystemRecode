@@ -100,15 +100,15 @@ public class StoredFunction extends CustomFunction {
     private void handleCustomProcedure(List<String> procedureList) {
         procedureList.stream()
                 .filter(string -> string.startsWith("[Console]"))
-                .map(string -> string = string.replace("[Console]", "").trim())
+                .map(string -> string.replace("[Console]", "").trim())
                 .forEach(cmd -> {
                     final String[] tmp = {cmd};
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), translateArgPlaceholder(tmp[0]));
                 });
         procedureList.stream()
                 .filter(string -> string.startsWith("[Script]"))
-                .map(string -> string = string.replace("[Script]", "").trim())
-                .map(string -> string = string.substring(0, string.lastIndexOf("(")))
+                .map(string -> string.replace("[Script]", "").trim())
+                .map(string -> string.substring(0, string.lastIndexOf("(")))
                 .forEach(script -> {
                     String[] array = getFunctions().get(script);
                     String[] arg = new String[array.length];

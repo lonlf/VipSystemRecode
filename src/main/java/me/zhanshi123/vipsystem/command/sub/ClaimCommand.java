@@ -25,16 +25,7 @@ public class ClaimCommand extends SubCommand {
         }
         Player player = (Player) sender;
         int id = Integer.parseInt(args[1]);
-        VipStorage vipStorage = VipSystemAPI.getInstance().getVipStorageManager().getVipStorage(id);
-        if (vipStorage == null) {
-            return true;
-        }
-        if (!vipStorage.getPlayer().equalsIgnoreCase(VipSystemAPI.getInstance().getPlayerName(player))) {
-            return true;
-        }
-        VipSystemAPI.getInstance().getVipStorageManager().store(player);
-        VipSystemAPI.getInstance().getVipManager().addVipWithoutCommands(player, new VipData(VipSystemAPI.getInstance().getPlayerName(player), vipStorage.getVip(), vipStorage.getPrevious(), vipStorage.getLast()));
-        VipSystemAPI.getInstance().getVipStorageManager().removeVipStorage(id);
+        VipSystemAPI.getInstance().getVipStorageManager().changedVipStorageById(player, id);
         return true;
     }
 }

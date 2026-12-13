@@ -3,6 +3,7 @@ package me.zhanshi123.vipsystem.command.sub;
 import me.zhanshi123.vipsystem.Main;
 import me.zhanshi123.vipsystem.api.VipSystemAPI;
 import me.zhanshi123.vipsystem.api.vip.VipData;
+import me.zhanshi123.vipsystem.api.storage.VipStorage;
 import me.zhanshi123.vipsystem.command.SubCommand;
 import me.zhanshi123.vipsystem.command.tab.CommandTab;
 import me.zhanshi123.vipsystem.command.tab.TabCompletable;
@@ -15,6 +16,7 @@ import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class GiveCommand extends SubCommand implements PermissionCommand, TabCompletable {
@@ -35,9 +37,29 @@ public class GiveCommand extends SubCommand implements PermissionCommand, TabCom
             sender.sendMessage(MessageManager.getString("Command.give.invalidTime"));
             return true;
         }
+        args[2] = args[2].toLowerCase();
         VipData vipData = VipSystemAPI.getInstance().getVipManager().getVipData(player);
         if (vipData != null) {
             if (!vipData.getVip().equalsIgnoreCase(args[2])) {
+                Set<VipStorage> storages = VipSystemAPI.getInstance().getVipStorageManager().getVipStorage(player);
+                if (!storages.isEmpty()) {
+                    // 如果玩家已经有存储的VIP了，需要合并
+                    VipStorage renewStorage = null;
+                    for (VipStorage storage : storages) {
+                        if (storage.getVip().equalsIgnoreCase(args[2])) {
+                            if (renewStorage == null || storage.getId() > renewStorage.getId()) {
+                                renewStorage = storage;
+                            }
+                        }
+                    }
+
+                    if (renewStorage != null) {
+                        renewStorage.setLeft(renewStorage.getLeft() + temp);
+                        VipSystemAPI.getInstance().getVipStorageManager().updateVipStorage(renewStorage);
+                        sender.sendMessage(MessageManager.getString("Command.give.success"));
+                        return true;
+                    }
+                }
                 if (vipData.getDuration() != -1) {
 //                    玩家已经有拥有别的vip 需要将原来的vip存储
                     VipSystemAPI.getInstance().getVipStorageManager().store(player);

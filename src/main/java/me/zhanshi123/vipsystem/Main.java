@@ -95,7 +95,7 @@ public final class Main extends JavaPlugin {
         customCommandManager = new CustomCommandManager();
         configManager = new ConfigManager();
         MessageManager.init();
-        //注释掉了,服务器炸了
+        //注释掉了,服务器炸了 (原作者更新服务器已离线, 每次启动都会连接失败刷日志)
 //        updateManager = new UpdateManager();
 //        updateManager.checkUpdate();
         database = new Database();
@@ -169,9 +169,14 @@ public final class Main extends JavaPlugin {
     }
 
     public String getVersion() {
-        String version = Bukkit.getServer().getClass().getPackage().getName();
-        String[] tmp = version.split("\\.");
-        return tmp[tmp.length - 1].split("_")[1];
+        try{
+            String version = Bukkit.getServer().getClass().getPackage().getName();
+            String[] tmp = version.split("\\.");
+            return tmp[tmp.length - 1].split("_")[1];
+        } catch (Exception e) {
+            return "20";
+        }
+
     }
 
     public void debug(String text) {

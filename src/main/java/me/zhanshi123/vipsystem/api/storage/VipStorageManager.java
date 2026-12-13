@@ -37,7 +37,24 @@ public class VipStorageManager {
         return true;
     }
 
+    public void updateVipStorage(VipStorage vipStorage) {
+        VipSystemAPI.getInstance().runAsync(() -> Main.getDataBase().updateVipStorage(vipStorage));
+    }
+
     public void removeVipStorage(int id) {
         Main.getDataBase().removeVipStorage(id);
+    }
+    public void changedVipStorageById(Player player, int id) {
+        VipStorage vipStorage = VipSystemAPI.getInstance().getVipStorageManager().getVipStorage(id);
+        if (vipStorage == null) {
+            return;
+        }
+        if (!vipStorage.getPlayer().equalsIgnoreCase(VipSystemAPI.getInstance().getPlayerName(player))) {
+            return;
+        }
+
+        VipSystemAPI.getInstance().getVipStorageManager().store(player);
+        VipSystemAPI.getInstance().getVipManager().addVipWithoutCommands(player, new VipData(VipSystemAPI.getInstance().getPlayerName(player), vipStorage.getVip(), vipStorage.getPrevious(), vipStorage.getLast()));
+        VipSystemAPI.getInstance().getVipStorageManager().removeVipStorage(id);
     }
 }

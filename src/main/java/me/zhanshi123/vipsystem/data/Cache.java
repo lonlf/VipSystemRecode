@@ -37,8 +37,13 @@ public class Cache implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        Player player = e.getPlayer();
-        deCache(player);
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                Player player = e.getPlayer();
+                deCache(player);
+            }
+        }.runTaskAsynchronously(Main.getInstance());
     }
 
     public void cache(Player player) {

@@ -38,6 +38,12 @@ Command:
         - '§7Time when stored: §e{0}'
         - '§7Time when expire: §e{1}'
         - '§bClick to change the Vip'
+  switch:
+    desc: 'Switch to specify the VIP group'
+    usage: '/vipsys switch [Player] [Group]'
+    success: '§fSwitch to §6{0} §fVIP group'
+    failure: '§fYou did not have the §6{0} §fVIP group, unable to switch'
+    baffle: '§cBan frequent switching (10s)'
   reload:
     desc: 'Reload the plugin'
     usage: '/vipsys reload'

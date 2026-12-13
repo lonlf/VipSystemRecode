@@ -6,7 +6,7 @@
 
     <groupId>me.zhanshi123</groupId>
     <artifactId>VipSystem</artifactId>
-    <version>4.13</version>
+    <version>4.16</version>
     <packaging>jar</packaging>
 
     <name>VipSystem</name>
@@ -47,19 +47,11 @@
                         </goals>
                         <configuration>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <relocations>
-                                <!-- 重定位 Nashorn -->
-                                <relocation>
-                                    <pattern>org.openjdk.nashorn</pattern>
-                                    <shadedPattern>me.zhanshi123.vipsystem.libs.nashorn</shadedPattern>
-                                </relocation>
-                                <relocation>
-                                    <pattern>org.objectweb.asm</pattern>
-                                    <shadedPattern>me.zhanshi123.vipsystem.libs.asm</shadedPattern>
-                                </relocation>
-                            </relocations>
+                            <!--
+                                不做包重定位。
+                                Nashorn 内部有字符串拼接
+                            -->
                             <transformers>
-                                <!-- 同步重写 META-INF/services 中登记的实现类名 -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
                             <filters>
@@ -89,7 +81,6 @@
     <distributionManagement>
         <repository>
             <id>release</id>
-            <!-- 晚点记得改掉 -->
             <url>https://repo.zhanshi123.me/repository/maven-releases/</url>
         </repository>
     </distributionManagement>
@@ -138,7 +129,6 @@
         <dependency>
             <groupId>me.clip</groupId>
             <artifactId>placeholderapi</artifactId>
-            <!--升级到 2.11.7。-->
             <version>2.11.7</version>
             <scope>provided</scope>
         </dependency>

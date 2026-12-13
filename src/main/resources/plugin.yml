@@ -17,6 +17,9 @@ permissions:
   vipsystem.changevip:
     description: Allows to use changevip Command
     default: true
+  vipsystem.switch:
+    description: Allows to use switch Command
+    default: op
   vipsystem.give:
     description: Allows to use give Command
     default: op

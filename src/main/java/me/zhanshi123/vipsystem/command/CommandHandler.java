@@ -20,6 +20,7 @@ public class CommandHandler {
         commands.add(new ReloadCommand());
         commands.add(new LookCommand());
         commands.add(new ListCommand());
+        commands.add(new SwitchVipCommand());
         if (Main.isEnableCustomFunction()) {
             commands.add(new CustomsCommand());
             commands.add(new RunCommand());

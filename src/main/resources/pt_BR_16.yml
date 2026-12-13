@@ -1,0 +1,72 @@
+updateCheckFailure: '&6&lVipSystem &7>>> &aFalha nas verificações de atualização, motivo: {0}'
+latestVersion: '&6&lVipSystem &7>>> &aVocê está usando a versão mais recente do VipSystem'
+newUpdate: '&6&lVipSystem &7>>> &aVipSystem {0} foi lançado!'
+fatalError: '&6&lVipSystem &7>>> &cOcorreu um erro fatal! Pare de carregar!'
+permissionDeny: '&cVocê não tem permissão suficiente para fazer isso'
+consoleForbid: '&cVocê não pode usar o comando no Console'
+playerNotFound: '&cO jogador alvo não está online!'
+Command:
+  format: '&7{0} &e{1}'
+  me:
+    desc: 'Obtenha as informações do Vip para si mesmo'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]me'
+    # Não adicione nenhum espaço no uso!
+    result: '&7Você é &e{0}&7. O Vip expira em &e{1} &7, restam &e{2} &7dias'
+    resultPermanent: '&7Você tem Vip permanente &e{0}&7.'
+    noVip: '&cVocê não tem Vip!'
+  give:
+    desc: 'Dê ao jogador um grupo VIP específico com um tempo específico, o tempo é expresso como xdxhxmxs, onde x é para dias, horas, minutos e segundos. -1 para permanente'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]give [Jogador] [Grupo] [Tempo]'
+    # Não adicione nenhum espaço no uso!
+    alreadyHaveVip: '&7O jogador já possui Vip'
+    success: '&7Vip dado com sucesso'
+    invalidTime: '&cO tempo é inválido. Exemplo: 1d2h3m4s para 1 dia, 2 horas, 3 minutos e 4 segundos. -1 para permanente. O tempo deve ser maior que 60 segundos'
+  remove:
+    desc: 'Remove o Vip do jogador'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]remove [Jogador]'
+    # Não adicione nenhum espaço no uso!
+    noVip: '&cO jogador não possui Vip!'
+    success: '&7Vip removido com sucesso'
+  changevip:
+    desc: 'Altere seu grupo VIP ativado'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]changevip'
+    noVipStored: '&cVocê não tem Vip armazenado'
+    vipStored: '&7A seguir estão seus Vip armazenados. Passe o mouse sobre a entrada para obter mais detalhes'
+    tellraw:
+      plain: '&7- &e{0}'
+      extra:
+        - '&7Hora do armazenamento: &e{0}'
+        - '&7Hora de expiração: &e{1}'
+        - '&bClique para mudar o Vip'
+  switch:
+    desc: 'Switch to specify the VIP group'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]switch [Player] [Group]'
+    success: '§fSwitch to §6{0} §fVIP group'
+    failure: '§fYou did not have the §6{0} §fVIP group, unable to switch'
+    baffle: '§cBan frequent switching (10s)'
+  reload:
+    desc: 'Recarregar o plugin'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]reload'
+    # Não adicione nenhum espaço no uso!
+    success: '&7Recarregamento concluído.'
+  look:
+    desc: 'Obtenha as informações do Vip do jogador específico'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF] look [Jogador]'
+    # Não adicione nenhum espaço no uso!
+    result: '&7{3} é &e{0}&7. O Vip expira em &e{1} &7, restam &e{2} &7dias'
+    resultPermanent: '&7{1} tem Vip permanente &e{0}&7.'
+    noVip: '&c{0} não possui Vip!'
+  list:
+    desc: 'Listar os Vips'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]list'
+    # Não adicione nenhum espaço no uso!
+    list: '&7A seguir estão os Vips (Jogador, Vip, Data de Expiração, Tempo Restante):'
+    amount: '&7Quantidade total de Vips: &e{0}'
+  customs:
+    desc: 'Listar as funções personalizadas'
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF]customs'
+    # Não adicione nenhum espaço no uso!
+    list: '&7A seguir estão as funções personalizadas carregadas'
+  run:
+    usage: '$[DC143C]/$[FF1493]v$[FFA500]i$[FFFF00]p$[3CB371]s$[4169E1]y$[4B0082]s $[66CCFF][Função] <Args>'
+    notFound: 'Função não encontrada'

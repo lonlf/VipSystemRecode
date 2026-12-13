@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.util.Map;
 
 public class ScriptManager {
@@ -21,7 +22,7 @@ public class ScriptManager {
         return cache.computeIfAbsent(script, file -> {
             try {
                 Main.getInstance().debug(file.getAbsolutePath() + " 's compiled script not found in cache, compiling!");
-                return ((Compilable) nashorn).compile(new BufferedReader(new InputStreamReader(new FileInputStream(script), Charsets.UTF_8)));
+                return ((Compilable) nashorn).compile(new BufferedReader(new InputStreamReader(Files.newInputStream(script.toPath()), Charsets.UTF_8)));
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -49,9 +50,9 @@ public class ScriptManager {
             default:
                 Main.getInstance().debug("Trying to load new nashorn API");
                 try {
-                    // 直接用打包+重定位的 Nashorn, 不走 ScriptEngineManager。
+                    // 直接用本插件打包的 Nashorn, 不走 ScriptEngineManager。
                     // 乱抢着注册，太坏了
-                    Class<?> factoryClass = Class.forName("me.zhanshi123.vipsystem.libs.nashorn.api.scripting.NashornScriptEngineFactory");
+                    Class<?> factoryClass = Class.forName("org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory");
                     ScriptEngineFactory factory = (ScriptEngineFactory) factoryClass.getConstructor().newInstance();
                     Main.getInstance().debug("Loaded JavaScript engine: " + factory.getEngineName() + " " + factory.getEngineVersion());
                     Method getScriptEngineMethod = factoryClass.getMethod("getScriptEngine", ClassLoader.class);
@@ -62,7 +63,8 @@ public class ScriptManager {
                     }
 
                 } catch (Throwable e) {
-                    // 捕获 Throwable;
+                    // 捕获 Throwable; 引擎初始化失败抛的是 ExceptionInInitializerError /
+                    // NoClassDefFoundError 这类 Error, 只 catch Exception 会漏掉并中断插件启动。
                     Main.getInstance().getLogger().warning("Cannot load JavaScript engine, custom script disabled");
                     e.printStackTrace();
                 }
@@ -85,7 +87,7 @@ public class ScriptManager {
             CompiledScript compiledScript = getCompiledScript(customFunction.getScript());
             return ((Invocable) compiledScript.getEngine()).invokeFunction(function, args);
              */
-            nashorn.eval(new BufferedReader(new InputStreamReader(new FileInputStream(customFunction.getScript()), Charsets.UTF_8)));
+            nashorn.eval(new BufferedReader(new InputStreamReader(Files.newInputStream(customFunction.getScript().toPath()), Charsets.UTF_8)));
             return ((Invocable) nashorn).invokeFunction(function, args);
         } catch (Exception e) {
             e.printStackTrace();
