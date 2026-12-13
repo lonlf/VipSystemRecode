@@ -37,7 +37,8 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.1.0</version>
+                <!-- 升级到 3.5.0 修复。 -->
+                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -46,6 +47,32 @@
                         </goals>
                         <configuration>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <relocations>
+                                <!-- 重定位 Nashorn -->
+                                <relocation>
+                                    <pattern>org.openjdk.nashorn</pattern>
+                                    <shadedPattern>me.zhanshi123.vipsystem.libs.nashorn</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>org.objectweb.asm</pattern>
+                                    <shadedPattern>me.zhanshi123.vipsystem.libs.asm</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <transformers>
+                                <!-- 同步重写 META-INF/services 中登记的实现类名 -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                         </configuration>
                     </execution>
                 </executions>
@@ -62,6 +89,7 @@
     <distributionManagement>
         <repository>
             <id>release</id>
+            <!-- 晚点记得改掉 -->
             <url>https://repo.zhanshi123.me/repository/maven-releases/</url>
         </repository>
     </distributionManagement>
@@ -110,13 +138,18 @@
         <dependency>
             <groupId>me.clip</groupId>
             <artifactId>placeholderapi</artifactId>
-            <version>2.9.1</version>
+            <!--升级到 2.11.7。-->
+            <version>2.11.7</version>
             <scope>provided</scope>
         </dependency>
+        <!--
+            Nashorn 15.2- 在 Java 15+ 上不可用:
+            15.3 起引入 initFailure 容错字段, 可正常降级。
+        -->
         <dependency>
             <groupId>org.openjdk.nashorn</groupId>
             <artifactId>nashorn-core</artifactId>
-            <version>15.2</version>
+            <version>15.6</version>
         </dependency>
     </dependencies>
 </project>

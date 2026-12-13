@@ -95,8 +95,9 @@ public final class Main extends JavaPlugin {
         customCommandManager = new CustomCommandManager();
         configManager = new ConfigManager();
         MessageManager.init();
-        updateManager = new UpdateManager();
-        updateManager.checkUpdate();
+        //注释掉了,服务器炸了
+//        updateManager = new UpdateManager();
+//        updateManager.checkUpdate();
         database = new Database();
         if (!database.isAvailable()) {
             Bukkit.getConsoleSender().sendMessage(MessageManager.getString("fatalError"));

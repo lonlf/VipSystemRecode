@@ -49,13 +49,20 @@ public class ScriptManager {
             default:
                 Main.getInstance().debug("Trying to load new nashorn API");
                 try {
-                    nashorn = new ScriptEngineManager(Main.getInstance().getClass().getClassLoader()).getEngineByName("nashorn");
+                    // 直接用打包+重定位的 Nashorn, 不走 ScriptEngineManager。
+                    // 乱抢着注册，太坏了
+                    Class<?> factoryClass = Class.forName("me.zhanshi123.vipsystem.libs.nashorn.api.scripting.NashornScriptEngineFactory");
+                    ScriptEngineFactory factory = (ScriptEngineFactory) factoryClass.getConstructor().newInstance();
+                    Main.getInstance().debug("Loaded JavaScript engine: " + factory.getEngineName() + " " + factory.getEngineVersion());
+                    Method getScriptEngineMethod = factoryClass.getMethod("getScriptEngine", ClassLoader.class);
+                    nashorn = (ScriptEngine) getScriptEngineMethod.invoke(factory, Main.getInstance().getClass().getClassLoader());
                     if (nashorn == null) {
                         Main.getInstance().getLogger().warning("Cannot load JavaScript engine, custom script disabled");
                         return;
                     }
 
-                } catch (Exception e) {
+                } catch (Throwable e) {
+                    // 捕获 Throwable;
                     Main.getInstance().getLogger().warning("Cannot load JavaScript engine, custom script disabled");
                     e.printStackTrace();
                 }
